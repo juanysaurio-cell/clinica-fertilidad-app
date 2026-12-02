@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import {
@@ -7,10 +9,12 @@ import {
 } from '../types';
 
 export const SERVICES_QUERY_KEY = ['fertility-services'];
+const SERVICES_CACHE_KEY = '@clinica_fertilidad:services_cache_v1';
 
 interface RawServiceItem {
   id: string | number;
   title?: string;
+  body?: string;
   category?: string;
   description?: string;
   detailedDescription?: string;
@@ -124,9 +128,12 @@ const mapToService = (raw: RawServiceItem, index = 0): FertilityService => {
       id: String(raw.id),
       title: raw.title || fallback.title,
       category: raw.category || fallback.category,
-      description: raw.description || fallback.description,
+      description: raw.description || raw.body || fallback.description,
       detailedDescription:
-        raw.detailedDescription || raw.description || fallback.detailedDescription,
+        raw.detailedDescription ||
+        raw.description ||
+        raw.body ||
+        fallback.detailedDescription,
       durationWeeks: Number(raw.durationWeeks) || fallback.durationWeeks,
       imageUrl: raw.imageUrl || fallback.imageUrl,
     };
@@ -136,22 +143,61 @@ const mapToService = (raw: RawServiceItem, index = 0): FertilityService => {
     id: String(raw.id),
     title: fallback.title,
     category: raw.category || fallback.category,
-    description: fallback.description,
-    detailedDescription: fallback.detailedDescription,
+    description: raw.description || fallback.description,
+    detailedDescription: raw.detailedDescription || fallback.detailedDescription,
     durationWeeks: Number(raw.durationWeeks) || fallback.durationWeeks,
     imageUrl: raw.imageUrl || fallback.imageUrl,
   };
 };
 
+async function saveServicesCache(items: FertilityService[]): Promise<void> {
+  try {
+    await AsyncStorage.setItem(SERVICES_CACHE_KEY, JSON.stringify(items));
+  } catch {
+    // Evitar fallos si el almacenamiento no está disponible
+  }
+}
+
+async function readServicesCache(): Promise<FertilityService[] | null> {
+  try {
+    const raw = await AsyncStorage.getItem(SERVICES_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export function useItems() {
-  return useQuery<FertilityService[], Error>({
+  const [isFromCache, setIsFromCache] = useState(false);
+
+  const query = useQuery<FertilityService[], Error>({
     queryKey: SERVICES_QUERY_KEY,
     queryFn: async () => {
-      const { data } = await api.get<RawServiceItem[]>('/posts?_limit=8');
-      return data.map((item, idx) => mapToService(item, idx));
+      try {
+        const { data } = await api.get<RawServiceItem[]>('/posts?_limit=8');
+        const mapped = data.map((item, idx) => mapToService(item, idx));
+        setIsFromCache(false);
+        await saveServicesCache(mapped);
+        return mapped;
+      } catch (err) {
+        const cached = await readServicesCache();
+        if (cached && cached.length > 0) {
+          setIsFromCache(true);
+          return cached;
+        }
+        setIsFromCache(false);
+        throw err;
+      }
     },
     staleTime: 1000 * 60 * 5,
   });
+
+  return {
+    ...query,
+    isFromCache,
+  };
 }
 
 export function useItemById(id: string) {
@@ -166,8 +212,17 @@ export function useItemById(id: string) {
       const localMatch = cachedList.find((item) => String(item.id) === String(id));
       if (localMatch) return localMatch;
 
-      const { data } = await api.get<RawServiceItem>(`/posts/${id}`);
-      return mapToService(data);
+      try {
+        const { data } = await api.get<RawServiceItem>(`/posts/${id}`);
+        return mapToService(data);
+      } catch (err) {
+        const storageCache = await readServicesCache();
+        const storageMatch = storageCache?.find(
+          (item) => String(item.id) === String(id)
+        );
+        if (storageMatch) return storageMatch;
+        throw err;
+      }
     },
     enabled: Boolean(id) && !isCustom,
     staleTime: 1000 * 60 * 5,
@@ -198,15 +253,18 @@ export function useCreateItem() {
           'https://images.unsplash.com/photo-1579154204601-01588f351e67?w=600&auto=format&fit=crop&q=80',
       };
     },
-    onSuccess: (createdItem) => {
-      queryClient.setQueryData<FertilityService[]>(
-        SERVICES_QUERY_KEY,
-        (oldData = []) => [createdItem, ...oldData]
-      );
+    onSuccess: async (createdItem) => {
+      const nextList = [
+        createdItem,
+        ...(queryClient.getQueryData<FertilityService[]>(SERVICES_QUERY_KEY) ??
+          []),
+      ];
+      queryClient.setQueryData<FertilityService[]>(SERVICES_QUERY_KEY, nextList);
       queryClient.setQueryData<FertilityService>(
         [...SERVICES_QUERY_KEY, createdItem.id],
         createdItem
       );
+      await saveServicesCache(nextList);
     },
   });
 }
@@ -253,18 +311,18 @@ export function useUpdateItem() {
           'https://images.unsplash.com/photo-1579154204601-01588f351e67?w=600&auto=format&fit=crop&q=80',
       };
     },
-    onSuccess: (updatedItem) => {
-      queryClient.setQueryData<FertilityService[]>(
-        SERVICES_QUERY_KEY,
-        (oldData = []) =>
-          oldData.map((item) =>
-            String(item.id) === String(updatedItem.id) ? updatedItem : item
-          )
+    onSuccess: async (updatedItem) => {
+      const nextList = (
+        queryClient.getQueryData<FertilityService[]>(SERVICES_QUERY_KEY) ?? []
+      ).map((item) =>
+        String(item.id) === String(updatedItem.id) ? updatedItem : item
       );
+      queryClient.setQueryData<FertilityService[]>(SERVICES_QUERY_KEY, nextList);
       queryClient.setQueryData<FertilityService>(
         [...SERVICES_QUERY_KEY, updatedItem.id],
         updatedItem
       );
+      await saveServicesCache(nextList);
     },
   });
 }

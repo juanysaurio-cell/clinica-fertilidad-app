@@ -1,35 +1,33 @@
-import React, { useEffect } from 'react';
+// src/screens/EditScreen.tsx
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
+  ScrollView,
   Pressable,
   StyleSheet,
-  ScrollView,
   Alert,
   ActivityIndicator,
-  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useForm } from 'react-hook-form';
+import { useForm, Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '../navigation/types';
-import {
-  itemSchema,
-  ItemFormInput,
-  ItemFormData,
-} from '../schemas/itemSchema';
-import { FormField } from '../components/FormField';
+import { itemSchema, ItemFormInput, ItemFormData } from '../schemas/itemSchema';
 import { useItemById, useUpdateItem } from '../hooks/useItems';
+import { FormField } from '../components/FormField';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'EditScreen'>;
 
 export const EditScreen: React.FC<Props> = ({ route, navigation }) => {
   const { id, item: initialItem } = route.params;
-  const { data, isLoading } = useItemById(id);
-  const { mutate, isPending } = useUpdateItem();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const currentService = data ?? initialItem;
+  const { data: fetchedItem, isLoading: isLoadingItem } = useItemById(id);
+  const { mutateAsync: updateService, isPending } = useUpdateItem();
+
+  const currentService = fetchedItem ?? initialItem;
 
   const {
     control,
@@ -37,14 +35,15 @@ export const EditScreen: React.FC<Props> = ({ route, navigation }) => {
     reset,
     formState: { isSubmitting },
   } = useForm<ItemFormInput, unknown, ItemFormData>({
-    resolver: zodResolver(itemSchema),
+    resolver: zodResolver(itemSchema) as Resolver<ItemFormInput, unknown, ItemFormData>,
     defaultValues: {
       title: currentService?.title ?? '',
-      category: currentService?.category ?? 'Alta Complejidad',
-      durationWeeks: currentService?.durationWeeks ?? 4,
+      category: currentService?.category ?? '',
       description: currentService?.description ?? '',
       detailedDescription: currentService?.detailedDescription ?? '',
+      durationWeeks: currentService?.durationWeeks ?? 4,
     },
+    mode: 'onBlur',
   });
 
   useEffect(() => {
@@ -52,116 +51,135 @@ export const EditScreen: React.FC<Props> = ({ route, navigation }) => {
       reset({
         title: currentService.title,
         category: currentService.category,
-        durationWeeks: currentService.durationWeeks,
         description: currentService.description,
         detailedDescription: currentService.detailedDescription ?? '',
+        durationWeeks: currentService.durationWeeks,
       });
     }
   }, [currentService, reset]);
 
-  const busy = isPending || isSubmitting;
-
-  const onSubmit = (values: ItemFormInput) => {
-    const parsed = itemSchema.parse(values);
-
-    mutate(
-      {
+  const onSubmit = async (data: ItemFormData) => {
+    setSubmitError(null);
+    try {
+      const updated = await updateService({
         id,
         payload: {
-          title: parsed.title,
-          category: parsed.category,
-          durationWeeks: parsed.durationWeeks,
-          description: parsed.description,
-          detailedDescription: parsed.detailedDescription || undefined,
+          title: data.title,
+          category: data.category,
+          description: data.description,
+          detailedDescription: data.detailedDescription || undefined,
+          durationWeeks: data.durationWeeks,
         },
-      },
-      {
-        onSuccess: () => {
-          navigation.goBack();
-        },
-        onError: (err) => {
-          if (Platform.OS === 'web') {
-            window.alert(`Error al actualizar: ${err.message}`);
-          } else {
-            Alert.alert('Error al actualizar', err.message);
-          }
-        },
-      }
-    );
+      });
+
+      Alert.alert(
+        'Tratamiento actualizado',
+        `"${updated.title}" se actualizó correctamente.`,
+        [
+          {
+            text: 'Aceptar',
+            onPress: () => navigation.goBack(),
+          },
+        ]
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'No se pudieron guardar los cambios.';
+      setSubmitError(message);
+    }
   };
 
-  if (isLoading && !currentService) {
+  if (isLoadingItem && !currentService) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color="#0284C7" />
-        <Text style={styles.statusText}>Cargando tratamiento...</Text>
+        <Text style={styles.loadingText}>Cargando datos del tratamiento...</Text>
       </View>
     );
   }
 
+  const busy = isPending || isSubmitting;
+
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.form}
+        contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
+        <Text style={styles.heading}>Editar Tratamiento</Text>
+        <Text style={styles.subheading}>
+          Modifica la información del servicio clínico seleccionado.
+        </Text>
+
+        {submitError && (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorBannerText}>{submitError}</Text>
+          </View>
+        )}
+
         <FormField
           name="title"
           control={control}
           label="Nombre del tratamiento *"
-          placeholder="Ej: Estimulación ovárica controlada"
+          placeholder="Ej. Fecundación In Vitro (FIV)"
         />
 
         <FormField
           name="category"
           control={control}
-          label="Categoría *"
-          placeholder="Ej: Alta Complejidad, Diagnóstico..."
+          label="Categoría clínica *"
+          placeholder="Ej. Alta Complejidad"
         />
 
         <FormField
           name="durationWeeks"
           control={control}
           label="Duración estimada (semanas) *"
-          placeholder="4"
+          placeholder="Ej. 4"
           isNumeric
         />
 
         <FormField
           name="description"
           control={control}
-          label="Descripción general *"
-          placeholder="Resumen breve del tratamiento..."
+          label="Descripción breve *"
+          placeholder="Resume el procedimiento y su objetivo clínico..."
           multiline
-          style={styles.textArea}
+          numberOfLines={3}
         />
 
         <FormField
           name="detailedDescription"
           control={control}
-          label="Detalles clínicos (opcional)"
-          placeholder="Información adicional del procedimiento..."
+          label="Protocolo / Detalle médico (opcional)"
+          placeholder="Etapas, exámenes previos o indicaciones..."
           multiline
-          style={styles.textArea}
+          numberOfLines={3}
         />
 
-        <View style={styles.buttonWrapper}>
+        <View style={styles.actions}>
           <Pressable
             accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.submitBtn,
-              busy && styles.disabledBtn,
-              pressed && !busy && styles.pressedBtn,
-            ]}
-            onPress={handleSubmit(onSubmit)}
+            style={[styles.submitBtn, busy && styles.disabledBtn]}
+            onPress={() => handleSubmit(onSubmit)()}
             disabled={busy}
           >
             {busy ? (
-              <ActivityIndicator color="#FFF" />
+              <ActivityIndicator size="small" color="#FFF" />
             ) : (
-              <Text style={styles.submitText}>Guardar cambios</Text>
+              <Text style={styles.submitText}>Guardar Cambios</Text>
             )}
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            style={styles.cancelBtn}
+            onPress={() => navigation.goBack()}
+            disabled={busy}
+          >
+            <Text style={styles.cancelText}>Cancelar</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -171,22 +189,34 @@ export const EditScreen: React.FC<Props> = ({ route, navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
-  scroll: { flex: 1 },
-  form: { flexGrow: 1, padding: 20, paddingBottom: 48 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  statusText: { fontSize: 14, color: '#64748B', marginTop: 8 },
-  textArea: { height: 90, textAlignVertical: 'top' },
-  buttonWrapper: { marginTop: 24, marginBottom: 16 },
+  loadingText: { marginTop: 10, fontSize: 14, color: '#64748B' },
+  scrollContent: { padding: 16, paddingBottom: 32 },
+  heading: { fontSize: 20, fontWeight: '800', color: '#0F172A' },
+  subheading: { fontSize: 13, color: '#64748B', marginTop: 4, marginBottom: 16 },
+  errorBanner: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 14,
+  },
+  errorBannerText: { color: '#DC2626', fontSize: 13, fontWeight: '600' },
+  actions: { marginTop: 16, gap: 10 },
   submitBtn: {
     backgroundColor: '#0284C7',
-    paddingVertical: 15,
-    paddingHorizontal: 20,
-    borderRadius: 12,
+    paddingVertical: 13,
+    borderRadius: 10,
     alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 50,
   },
-  pressedBtn: { backgroundColor: '#0369A1' },
-  disabledBtn: { opacity: 0.65 },
-  submitText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
+  disabledBtn: { opacity: 0.6 },
+  submitText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  cancelBtn: {
+    backgroundColor: '#E2E8F0',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  cancelText: { color: '#334155', fontSize: 14, fontWeight: '700' },
 });

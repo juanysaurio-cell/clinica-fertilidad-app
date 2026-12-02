@@ -8,6 +8,7 @@ import { DetailScreen } from '../screens/DetailScreen';
 import { CreateScreen } from '../screens/CreateScreen';
 import { EditScreen } from '../screens/EditScreen';
 import { SavedScreen } from '../screens/SavedScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
 import { useSavedStore } from '../stores/savedStore';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -72,6 +73,16 @@ export function RootNavigator() {
           headerStyle: { backgroundColor: '#F8FAFC' },
           headerTintColor: '#0284C7',
           tabBarBadge: savedCount > 0 ? savedCount : undefined,
+        }}
+      />
+      <Tab.Screen
+        name="SettingsTab"
+        component={SettingsScreen}
+        options={{
+          title: 'Ajustes',
+          headerShown: true,
+          headerStyle: { backgroundColor: '#F8FAFC' },
+          headerTintColor: '#0284C7',
         }}
       />
     </Tab.Navigator>

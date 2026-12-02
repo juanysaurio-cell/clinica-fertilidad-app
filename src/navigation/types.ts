@@ -11,4 +11,5 @@ export type HomeStackParamList = {
 export type RootTabParamList = {
   HomeTab: undefined;
   SavedTab: undefined;
+  SettingsTab: undefined;
 };
