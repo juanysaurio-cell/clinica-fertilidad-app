@@ -1,5 +1,9 @@
-// src/navigation/types.ts
 import { FertilityService } from '../types';
+
+export type AuthStackParamList = {
+  LoginScreen: undefined;
+  RegisterScreen: undefined;
+};
 
 export type HomeStackParamList = {
   HomeScreen: undefined;
@@ -11,5 +15,6 @@ export type HomeStackParamList = {
 export type RootTabParamList = {
   HomeTab: undefined;
   SavedTab: undefined;
+  ProfileTab: undefined;
   SettingsTab: undefined;
 };
