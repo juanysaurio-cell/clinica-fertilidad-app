@@ -1,0 +1,170 @@
+[
+  {
+    "id": 1,
+    "nombre": "Tratamiento Gigante",
+    "protocolo": "Protocolo A",
+    "duracion": 35,
+    "complejidad": "baja"
+  },
+  {
+    "id": 2,
+    "nombre": "Tratamiento Turbo",
+    "protocolo": "Protocolo A",
+    "duracion": 28,
+    "complejidad": "media"
+  },
+  {
+    "id": 3,
+    "nombre": "Tratamiento Estelar",
+    "protocolo": "Protocolo D",
+    "duracion": 75,
+    "complejidad": "alta"
+  },
+  {
+    "id": 4,
+    "nombre": "Tratamiento Leal",
+    "protocolo": "Protocolo D",
+    "duracion": 4,
+    "complejidad": "baja"
+  },
+  {
+    "id": 5,
+    "nombre": "Tratamiento Firme",
+    "protocolo": "Protocolo D",
+    "duracion": 96,
+    "complejidad": "media"
+  },
+  {
+    "id": 6,
+    "nombre": "Tratamiento Genial",
+    "protocolo": "Protocolo B",
+    "duracion": 71,
+    "complejidad": "alta"
+  },
+  {
+    "id": 7,
+    "nombre": "Tratamiento Libre",
+    "protocolo": "Protocolo F",
+    "duracion": 5,
+    "complejidad": "baja"
+  },
+  {
+    "id": 8,
+    "nombre": "Tratamiento Alegre",
+    "protocolo": "Protocolo F",
+    "duracion": 7,
+    "complejidad": "media"
+  },
+  {
+    "id": 9,
+    "nombre": "Tratamiento Noble",
+    "protocolo": "Protocolo C",
+    "duracion": 23,
+    "complejidad": "alta"
+  },
+  {
+    "id": 10,
+    "nombre": "Tratamiento Valiente",
+    "protocolo": "Protocolo F",
+    "duracion": 94,
+    "complejidad": "baja"
+  },
+  {
+    "id": 11,
+    "nombre": "Tratamiento Elegante",
+    "protocolo": "Protocolo C",
+    "duracion": 72,
+    "complejidad": "media"
+  },
+  {
+    "id": 12,
+    "nombre": "Tratamiento Veloz",
+    "protocolo": "Protocolo E",
+    "duracion": 47,
+    "complejidad": "alta"
+  },
+  {
+    "id": 13,
+    "nombre": "Tratamiento Ágil",
+    "protocolo": "Protocolo F",
+    "duracion": 74,
+    "complejidad": "baja"
+  },
+  {
+    "id": 14,
+    "nombre": "Tratamiento Feliz",
+    "protocolo": "Protocolo B",
+    "duracion": 96,
+    "complejidad": "media"
+  },
+  {
+    "id": 15,
+    "nombre": "Tratamiento Sutil",
+    "protocolo": "Protocolo F",
+    "duracion": 89,
+    "complejidad": "alta"
+  },
+  {
+    "id": 16,
+    "nombre": "Tratamiento Brillante",
+    "protocolo": "Protocolo B",
+    "duracion": 55,
+    "complejidad": "baja"
+  },
+  {
+    "id": 17,
+    "nombre": "Tratamiento Tenaz",
+    "protocolo": "Protocolo D",
+    "duracion": 43,
+    "complejidad": "media"
+  },
+  {
+    "id": 18,
+    "nombre": "Tratamiento Fugaz",
+    "protocolo": "Protocolo C",
+    "duracion": 37,
+    "complejidad": "alta"
+  },
+  {
+    "id": 19,
+    "nombre": "Tratamiento Feroz",
+    "protocolo": "Protocolo E",
+    "duracion": 94,
+    "complejidad": "baja"
+  },
+  {
+    "id": 20,
+    "nombre": "Tratamiento Firme",
+    "protocolo": "Protocolo D",
+    "duracion": 61,
+    "complejidad": "media"
+  },
+  {
+    "id": 21,
+    "nombre": "asdsad",
+    "protocolo": "sadasd",
+    "duracion": 12312,
+    "complejidad": "media"
+  },
+  {
+    "id": 22,
+    "nombre": "dasdas",
+    "protocolo": "sadas",
+    "duracion": 13123,
+    "complejidad": "media"
+  },
+  {
+    "id": 23,
+    "nombre": "sadasd",
+    "protocolo": "sadasd",
+    "duracion": 123,
+    "complejidad": "media"
+  },
+  {
+    "id": 24,
+    "nombre": "asdasd",
+    "protocolo": "sadasd",
+    "duracion": 123123213,
+    "complejidad": "media"
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "dominio": "Clínica de Fertilidad",
+  "slug": "clinica-de-fertilidad",
+  "entidad": {
+    "tipo": "tratamiento",
+    "Tipo": "Tratamiento",
+    "coleccion": "tratamientos",
+    "Coleccion": "Tratamientos",
+    "texto": "protocolo",
+    "numero": "duracion",
+    "categoria": "complejidad",
+    "opciones": [
+      "baja",
+      "media",
+      "alta"
+    ]
+  },
+  "variantes": {
+    "1": 0,
+    "2": 0,
+    "3": 1,
+    "4": 2,
+    "5": 0,
+    "6": 2,
+    "7": 2,
+    "8": 1
+  },
+  "puerto": 4508,
+  "usuario": "capitan",
+  "clave": "rescate-8854",
+  "secreto": "a9793dacd9c6edd9894ce1cfcd9546631a19d5677f6f6705",
+  "inicio": 1796426332970,
+  "misiones": {
+    "1": 1796432618146,
+    "2": 1796432618152,
+    "3": 1796432621875,
+    "4": 1796432621880,
+    "5": 1796432621884,
+    "6": 1796432621889,
+    "7": 1796432621894,
+    "8": 1796432621899,
+    "9": 1796446284013
+  },
+  "pistas": {},
+  "jefe": {
+    "inicio": 1796445847936,
+    "fin": 1796446284013
+  },
+  "expiraAntesDe": 1796430108963
+}
